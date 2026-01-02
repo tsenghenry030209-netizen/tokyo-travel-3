@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cathay Travel Companion</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --cathay-pine: #006564; --cathay-sand: #f4f1ea; --cathay-accent: #c09b5f; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: var(--cathay-sand); }
+        .bg-cathay-pine { background-color: var(--cathay-pine); }
+        .text-cathay-pine { color: var(--cathay-pine); }
+        .border-cathay-pine { border-color: var(--cathay-pine); }
+        .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+<div id="app" class="max-w-md mx-auto min-h-screen flex flex-col bg-gray-50 shadow-2xl relative">
+    <header class="bg-cathay-pine text-white p-6 rounded-b-3xl shadow-lg">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-xs opacity-80 uppercase tracking-widest">Welcome</p>
+                <h1 class="text-2xl font-light">尊貴旅客，您好</h1>
+            </div>
+            <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                <i class="fas fa-plane-departure text-xl"></i>
+            </div>
+        </div>
+    </header>
+    <main class="flex-grow p-5 mb-20 overflow-y-auto">
+        <section v-if="activeTab === 'itinerary'" class="space-y-4">
+            <h2 class="text-xl font-semibold text-cathay-pine flex items-center"><i class="far fa-calendar-alt mr-2"></i> 我的行程</h2>
+            <div v-for="item in itinerary" :key="item.time" class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-cathay-pine flex gap-4">
+                <div class="text-center min-w-[50px]"><span class="block text-sm font-bold">{{ item.time }}</span><span class="text-xs text-gray-400 uppercase">{{ item.date }}</span></div>
+                <div><h3 class="font-medium">{{ item.title }}</h3><p class="text-sm text-gray-500">{{ item.desc }}</p></div>
+            </div>
+        </section>
+        <section v-if="activeTab === 'map'" class="space-y-4">
+            <h2 class="text-xl font-semibold text-cathay-pine">目的地探索</h2>
+            <div class="w-full h-80 bg-gray-200 rounded-3xl flex flex-col items-center justify-center border-2 border-dashed border-gray-300">
+                <i class="fas fa-map-marked-alt text-5xl text-gray-400 mb-2"></i>
+                <p class="text-gray-500">地圖功能載入中...</p>
+            </div>
+        </section>
+        <section v-if="activeTab === 'budget'" class="space-y-4">
+            <h2 class="text-xl font-semibold text-cathay-pine">旅途開支</h2>
+            <div class="bg-white p-6 rounded-3xl shadow-sm text-center">
+                <p class="text-gray-500 text-sm">總預算消耗</p>
+                <p class="text-3xl font-light text-cathay-pine mt-1">HKD 12,450.00</p>
+            </div>
+            <div class="space-y-2">
+                <div v-for="exp in expenses" class="flex justify-between items-center p-3 bg-white rounded-xl shadow-sm">
+                    <span class="text-sm">{{ exp.item }}</span>
+                    <span class="font-medium text-red-500">- ${{ exp.amount }}</span>
+                </div>
+            </div>
+        </section>
+        <section v-if="activeTab === 'shopping'" class="space-y-4">
+            <h2 class="text-xl font-semibold text-cathay-pine">免稅購物清單</h2>
+            <div class="grid grid-cols-2 gap-3">
+                <div v-for="product in shopping" class="bg-white p-3 rounded-2xl shadow-sm flex flex-col items-center text-center">
+                    <div class="w-20 h-20 bg-gray-100 rounded-lg mb-2 flex items-center justify-center"><i class="fas fa-shopping-bag text-gray-300 text-2xl"></i></div>
+                    <span class="text-sm font-medium">{{ product.name }}</span>
+                    <span class="text-xs text-cathay-accent">{{ product.price }}</span>
+                </div>
+            </div>
+        </section>
+    </main>
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/80 backdrop-blur-md border-t border-gray-100 safe-area-bottom">
+        <div class="flex justify-around items-center p-3">
+            <button @click="activeTab = 'itinerary'" :class="activeTab === 'itinerary' ? 'text-cathay-pine' : 'text-gray-400'" class="flex flex-col items-center"><i class="fas fa-list-ul text-lg"></i><span class="text-[10px] mt-1">行程</span></button>
+            <button @click="activeTab = 'map'" :class="activeTab === 'map' ? 'text-cathay-pine' : 'text-gray-400'" class="flex flex-col items-center"><i class="fas fa-map-marker-alt text-lg"></i><span class="text-[10px] mt-1">地圖</span></button>
+            <button @click="activeTab = 'budget'" :class="activeTab === 'budget' ? 'text-cathay-pine' : 'text-gray-400'" class="flex flex-col items-center"><i class="fas fa-wallet text-lg"></i><span class="text-[10px] mt-1">記帳</span></button>
+            <button @click="activeTab = 'shopping'" :class="activeTab === 'shopping' ? 'text-cathay-pine' : 'text-gray-400'" class="flex flex-col items-center"><i class="fas fa-shopping-cart text-lg"></i><span class="text-[10px] mt-1">購物</span></button>
+        </div>
+    </nav>
+</div>
+<script>
+    const { createApp, ref } = Vue;
+    createApp({
+        setup() {
+            const activeTab = ref('itinerary');
+            const itinerary = ref([{ date: 'OCT 24', time: '14:20', title: 'CX 451 航班', desc: '台北 ➔ 香港' }]);
+            const expenses = ref([{ item: '機場快綫', amount: '110' }]);
+            const shopping = ref([{ name: '飛機模型', price: 'HKD 380' }]);
+            return { activeTab, itinerary, expenses, shopping };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
